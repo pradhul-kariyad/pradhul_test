@@ -1,0 +1,7 @@
+# Mark platform-specific generated/runner directories so GitHub displays Dart as the primary language
+android/** linguist-vendored
+ios/** linguist-vendored
+linux/** linguist-vendored
+macos/** linguist-vendored
+web/** linguist-vendored
+windows/** linguist-vendored
