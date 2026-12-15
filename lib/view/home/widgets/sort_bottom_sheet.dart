@@ -1,37 +1,29 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pradhul_test/bloc/user/user_state.dart';
 import 'package:pradhul_test/core/theme/app_colors.dart';
-
-enum SortOption {
-  all('All'),
-  below25('Age: Below 25'),
-  above25('Age: Above 25');
-
-  const SortOption(this.label);
-  final String label;
-}
 
 class SortBottomSheet extends StatefulWidget {
   const SortBottomSheet({
     super.key,
-    this.initialOption = SortOption.all,
+    this.initialFilter = AgeFilter.all,
   });
 
-  final SortOption initialOption;
+  final AgeFilter initialFilter;
 
-  static Future<SortOption?> show(
+  static Future<AgeFilter?> show(
     BuildContext context, {
-    SortOption initialOption = SortOption.all,
+    AgeFilter initialFilter = AgeFilter.all,
   }) {
-    return showModalBottomSheet<SortOption>(
+    return showModalBottomSheet<AgeFilter>(
       context: context,
       backgroundColor: AppColors.background,
       barrierColor: Colors.black.withValues(alpha: 0.72),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (_) => SortBottomSheet(initialOption: initialOption),
+      builder: (_) => SortBottomSheet(initialFilter: initialFilter),
     );
   }
 
@@ -40,12 +32,12 @@ class SortBottomSheet extends StatefulWidget {
 }
 
 class _SortBottomSheetState extends State<SortBottomSheet> {
-  late SortOption _selectedOption;
+  late AgeFilter _selectedFilter;
 
   @override
   void initState() {
     super.initState();
-    _selectedOption = widget.initialOption;
+    _selectedFilter = widget.initialFilter;
   }
 
   @override
@@ -68,11 +60,11 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
               ),
             ),
             SizedBox(height: 18.h),
-            for (final option in SortOption.values) ...[
+            for (final filter in AgeFilter.values) ...[
               InkWell(
                 onTap: () {
-                  setState(() => _selectedOption = option);
-                  Navigator.of(context).pop(option);
+                  setState(() => _selectedFilter = filter);
+                  Navigator.of(context).pop(filter);
                 },
                 borderRadius: BorderRadius.circular(8.r),
                 child: Padding(
@@ -86,16 +78,16 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                           shape: BoxShape.circle,
                           color: AppColors.background,
                           border: Border.all(
-                            color: _selectedOption == option
+                            color: _selectedFilter == filter
                                 ? AppColors.linkBlue
                                 : AppColors.cancelButtonBg,
-                            width: _selectedOption == option ? 5.w : 1.w,
+                            width: _selectedFilter == filter ? 5.w : 1.w,
                           ),
                         ),
                       ),
                       SizedBox(width: 14.w),
                       Text(
-                        option.label,
+                        filter.label,
                         style: GoogleFonts.montserrat(
                           fontWeight: FontWeight.w500,
                           fontSize: 12.sp,
@@ -107,7 +99,7 @@ class _SortBottomSheetState extends State<SortBottomSheet> {
                   ),
                 ),
               ),
-              if (option != SortOption.values.last) SizedBox(height: 6.h),
+              if (filter != AgeFilter.values.last) SizedBox(height: 6.h),
             ],
           ],
         ),

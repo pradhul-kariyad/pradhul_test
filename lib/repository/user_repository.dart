@@ -14,22 +14,19 @@ class UserPageResult {
 }
 
 class UserRepository {
-  UserRepository({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+  UserRepository({FirebaseFirestore? firestore}) : _firestore = firestore;
 
-  final FirebaseFirestore _firestore;
+  final FirebaseFirestore? _firestore;
   static const int pageSize = 10;
 
   CollectionReference<Map<String, dynamic>> get _usersRef =>
-      _firestore.collection('users');
+      (_firestore ?? FirebaseFirestore.instance).collection('users');
 
   Future<UserPageResult> fetchUsers({
     DocumentSnapshot<Map<String, dynamic>>? lastDoc,
     int limit = pageSize,
   }) async {
-    var query = _usersRef
-        .orderBy('createdAt', descending: true)
-        .limit(limit);
+    var query = _usersRef.orderBy('createdAt', descending: true).limit(limit);
 
     if (lastDoc != null) {
       query = query.startAfterDocument(lastDoc);

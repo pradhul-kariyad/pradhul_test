@@ -3,7 +3,7 @@ import 'package:pradhul_test/main.dart';
 
 void main() {
   testWidgets('LoginScreen renders welcome text', (WidgetTester tester) async {
-    await tester.pumpWidget(const TotalXApp());
+    await tester.pumpWidget(const TotalXApp(skipPreload: true));
     await tester.pumpAndSettle();
 
     expect(find.text('Login or create an Account'), findsOneWidget);

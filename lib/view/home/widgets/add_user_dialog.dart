@@ -1,8 +1,16 @@
+import 'dart:convert';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pradhul_test/bloc/user/user_bloc.dart';
+import 'package:pradhul_test/bloc/user/user_event.dart';
 import 'package:pradhul_test/core/constants/app_assets.dart';
 import 'package:pradhul_test/core/theme/app_colors.dart';
+import 'package:pradhul_test/core/utils/image_compressor.dart';
+import 'package:pradhul_test/model/user_model.dart';
 
 class AddUserDialog extends StatefulWidget {
   const AddUserDialog({super.key});
@@ -20,14 +28,58 @@ class AddUserDialog extends StatefulWidget {
 }
 
 class _AddUserDialogState extends State<AddUserDialog> {
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _ageController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _ageController = TextEditingController();
+  final _picker = ImagePicker();
+
+  Uint8List? _imageBytes;
+  String _imageBase64 = '';
+  bool _showImageError = false;
 
   @override
   void dispose() {
     _nameController.dispose();
+    _phoneController.dispose();
     _ageController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    final file = await _picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 500,
+      imageQuality: 50,
+    );
+    if (file == null) return;
+    final rawBytes = await file.readAsBytes();
+    final bytes = await ImageCompressor.compress(rawBytes);
+    if (!mounted) return;
+    setState(() {
+      _imageBytes = bytes;
+      _imageBase64 = base64Encode(bytes);
+      _showImageError = false;
+    });
+  }
+
+  void _onSave() {
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+    if (_imageBase64.isEmpty) {
+      setState(() => _showImageError = true);
+      return;
+    }
+    if (!isFormValid) return;
+
+    final user = UserModel(
+      name: _nameController.text.trim(),
+      phone: _phoneController.text.trim(),
+      age: int.parse(_ageController.text.trim()),
+      imageBase64: _imageBase64,
+    );
+
+    context.read<UserBloc>().add(AddUserEvent(user));
+    Navigator.of(context).pop();
   }
 
   @override
@@ -41,116 +93,190 @@ class _AddUserDialogState extends State<AddUserDialog> {
       child: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 18.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Add A New User',
-                style: GoogleFonts.montserrat(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13.sp,
-                  height: 23 / 13,
-                  color: AppColors.black,
+          child: Form(
+            key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Add A New User',
+                  style: GoogleFonts.montserrat(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.sp,
+                    height: 23 / 13,
+                    color: AppColors.black,
+                  ),
                 ),
-              ),
-              SizedBox(height: 12.h),
-              Center(
-                child: GestureDetector(
-                  onTap: () {},
-                  child: SizedBox(
-                    width: 84.w,
-                    height: 78.w,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      alignment: Alignment.topCenter,
-                      children: [
-                        Image.asset(
-                          AppAssets.userPlaceholder,
-                          width: 75.w,
-                          height: 75.w,
-                          fit: BoxFit.contain,
-                          gaplessPlayback: true,
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Image.asset(
-                                AppAssets.ellipse48,
-                                width: 82.w,
-                                fit: BoxFit.contain,
-                                gaplessPlayback: true,
+                SizedBox(height: 12.h),
+                Center(
+                  child: GestureDetector(
+                    onTap: _pickImage,
+                    child: SizedBox(
+                      width: 84.w,
+                      height: 78.w,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.topCenter,
+                        children: [
+                          if (_imageBytes != null)
+                            ClipOval(
+                              child: Image.memory(
+                                _imageBytes!,
+                                width: 75.w,
+                                height: 75.w,
+                                fit: BoxFit.cover,
                               ),
-                              Padding(
-                                padding: EdgeInsets.only(bottom: 3.h),
-                                child: Icon(
-                                  Icons.camera_alt_outlined,
-                                  size: 16.sp,
-                                  color: AppColors.background,
+                            )
+                          else
+                            Image.asset(
+                              AppAssets.userPlaceholder,
+                              width: 75.w,
+                              height: 75.w,
+                              fit: BoxFit.contain,
+                              gaplessPlayback: true,
+                            ),
+                          Positioned(
+                            bottom: 0,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Image.asset(
+                                  AppAssets.ellipse48,
+                                  width: 82.w,
+                                  fit: BoxFit.contain,
+                                  gaplessPlayback: true,
                                 ),
-                              ),
-                            ],
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: 3.h),
+                                  child: Icon(
+                                    Icons.camera_alt_outlined,
+                                    size: 16.sp,
+                                    color: AppColors.background,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              SizedBox(height: 14.h),
-              Padding(
-                padding: EdgeInsets.only(left: 4.w),
-                child: Text(
-                  'Name',
-                  style: GoogleFonts.montserrat(
-                    fontWeight: FontWeight.w400,
-                    fontSize: 12.sp,
-                    height: 23 / 12,
-                    color: AppColors.textPrimary,
+                if (_showImageError) ...[
+                  SizedBox(height: 6.h),
+                  Center(
+                    child: Text(
+                      'Please select an image',
+                      style: GoogleFonts.montserrat(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 11.sp,
+                        color: Colors.red.shade700,
+                      ),
+                    ),
                   ),
+                ],
+                SizedBox(height: 12.h),
+                const _FieldLabel('Name'),
+                SizedBox(height: 4.h),
+                _DialogTextField(
+                  controller: _nameController,
+                  hintText: 'Enter name',
+                  keyboardType: TextInputType.name,
+                  textCapitalization: TextCapitalization.words,
+                  inputFormatters: [_CapitalizeWordsFormatter()],
+                  validator: (v) {
+                    final value = v?.trim() ?? '';
+                    if (value.isEmpty) return 'Please enter name';
+                    if (value.length < 2) {
+                      return 'Name must be at least 2 characters';
+                    }
+                    return null;
+                  },
                 ),
-              ),
-              SizedBox(height: 6.h),
-              _DialogTextField(
-                controller: _nameController,
-                hintText: 'Sam Curren',
-                keyboardType: TextInputType.name,
-              ),
-              SizedBox(height: 12.h),
-              Padding(
-                padding: EdgeInsets.only(left: 4.w),
-                child: Text(
-                  'Age',
-                  style: GoogleFonts.montserrat(
-                    fontWeight: FontWeight.w400,
-                    fontSize: 12.sp,
-                    height: 23 / 12,
-                    color: AppColors.textPrimary,
-                  ),
+                SizedBox(height: 10.h),
+                const _FieldLabel('Phone Number'),
+                SizedBox(height: 4.h),
+                _DialogTextField(
+                  controller: _phoneController,
+                  hintText: 'Enter phone number',
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  validator: (v) {
+                    final value = v?.trim() ?? '';
+                    if (value.isEmpty) return 'Please enter phone number';
+                    if (value.length < 10) {
+                      return 'Enter a valid 10-digit phone number';
+                    }
+                    return null;
+                  },
                 ),
-              ),
-              SizedBox(height: 6.h),
-              _DialogTextField(
-                controller: _ageController,
-                hintText: '43',
-                keyboardType: TextInputType.number,
-              ),
-              SizedBox(height: 20.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Opacity(
-                    opacity: 0.5,
-                    child: SizedBox(
+                SizedBox(height: 10.h),
+                const _FieldLabel('Age'),
+                SizedBox(height: 4.h),
+                _DialogTextField(
+                  controller: _ageController,
+                  hintText: 'Enter your age',
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                  validator: (v) {
+                    final value = v?.trim() ?? '';
+                    if (value.isEmpty) return 'Please enter your age';
+                    final age = int.tryParse(value);
+                    if (age == null || age <= 0 || age > 120) {
+                      return 'Enter a valid age (1–120)';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 18.h),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Opacity(
+                      opacity: 0.5,
+                      child: SizedBox(
+                        width: 95.w,
+                        height: 28.h,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.cancelButtonBg,
+                            foregroundColor: AppColors.black,
+                            elevation: 0,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                          ),
+                          child: Text(
+                            'Cancel',
+                            style: GoogleFonts.montserrat(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12.sp,
+                              height: 1.0,
+                              color: AppColors.black,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    SizedBox(
                       width: 95.w,
                       height: 28.h,
                       child: ElevatedButton(
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: _onSave,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.cancelButtonBg,
-                          foregroundColor: AppColors.black,
+                          backgroundColor: AppColors.primaryBlue,
+                          foregroundColor: AppColors.background,
                           elevation: 0,
                           padding: EdgeInsets.zero,
                           shape: RoundedRectangleBorder(
@@ -158,47 +284,42 @@ class _AddUserDialogState extends State<AddUserDialog> {
                           ),
                         ),
                         child: Text(
-                          'Cancel',
+                          'Save',
                           style: GoogleFonts.montserrat(
                             fontWeight: FontWeight.w500,
                             fontSize: 12.sp,
                             height: 1.0,
-                            color: AppColors.black,
+                            color: AppColors.background,
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: 8.w),
-                  SizedBox(
-                    width: 95.w,
-                    height: 28.h,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryBlue,
-                        foregroundColor: AppColors.background,
-                        elevation: 0,
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                      ),
-                      child: Text(
-                        'Save',
-                        style: GoogleFonts.montserrat(
-                          fontWeight: FontWeight.w500,
-                          fontSize: 12.sp,
-                          height: 1.0,
-                          color: AppColors.background,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(left: 4.w),
+      child: Text(
+        text,
+        style: GoogleFonts.montserrat(
+          fontWeight: FontWeight.w400,
+          fontSize: 12.sp,
+          height: 23 / 12,
+          color: AppColors.textPrimary,
         ),
       ),
     );
@@ -210,20 +331,28 @@ class _DialogTextField extends StatelessWidget {
     required this.controller,
     required this.hintText,
     required this.keyboardType,
+    this.textCapitalization = TextCapitalization.none,
+    this.inputFormatters,
+    this.validator,
   });
 
   final TextEditingController controller;
   final String hintText;
   final TextInputType keyboardType;
+  final TextCapitalization textCapitalization;
+  final List<TextInputFormatter>? inputFormatters;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: 323.w,
-      height: 44.h,
       child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,
+        textCapitalization: textCapitalization,
+        inputFormatters: inputFormatters,
+        validator: validator,
         style: GoogleFonts.montserrat(
           fontWeight: FontWeight.w500,
           fontSize: 14.sp,
@@ -236,9 +365,11 @@ class _DialogTextField extends StatelessWidget {
             fontWeight: FontWeight.w500,
             fontSize: 14.sp,
             height: 1.2,
-            color: AppColors.textPrimary,
+            color: AppColors.textPrimary.withValues(alpha: 0.45),
           ),
-          contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+          isDense: true,
+          contentPadding:
+              EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
             borderSide: BorderSide(
@@ -253,8 +384,48 @@ class _DialogTextField extends StatelessWidget {
               width: 1.w,
             ),
           ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8.r),
+            borderSide: BorderSide(
+              color: AppColors.searchBorder.withValues(alpha: 0.3),
+              width: 1.w,
+            ),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8.r),
+            borderSide: BorderSide(
+              color: AppColors.primaryBlue,
+              width: 1.w,
+            ),
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _CapitalizeWordsFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text;
+    if (text.isEmpty) return newValue;
+
+    final buffer = StringBuffer();
+    for (var i = 0; i < text.length; i++) {
+      final char = text[i];
+      if (i == 0 || text[i - 1] == ' ') {
+        buffer.write(char.toUpperCase());
+      } else {
+        buffer.write(char);
+      }
+    }
+
+    return newValue.copyWith(
+      text: buffer.toString(),
+      selection: newValue.selection,
     );
   }
 }

@@ -1,34 +1,49 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pradhul_test/bloc/user/user_bloc.dart';
 import 'package:pradhul_test/core/constants/app_assets.dart';
 import 'package:pradhul_test/core/theme/app_colors.dart';
+import 'package:pradhul_test/firebase_options.dart';
+import 'package:pradhul_test/repository/user_repository.dart';
 import 'package:pradhul_test/view/auth/login_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const TotalXApp());
 }
 
 class TotalXApp extends StatelessWidget {
-  const TotalXApp({super.key});
+  const TotalXApp({super.key, this.home, this.skipPreload = false});
+
+  final Widget? home;
+  final bool skipPreload;
 
   @override
   Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: const Size(360, 800),
-      minTextAdapt: true,
-      splitScreenMode: true,
-      builder: (context, child) {
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'Total-X',
-          theme: ThemeData(
-            scaffoldBackgroundColor: AppColors.background,
-            useMaterial3: true,
-          ),
-          home: _AssetPrecacher(child: child!),
-        );
-      },
-      child: const LoginScreen(),
+    return BlocProvider(
+      create: (_) => UserBloc(UserRepository()),
+      child: ScreenUtilInit(
+        designSize: const Size(360, 800),
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (context, child) {
+          return MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'Total-X',
+            theme: ThemeData(
+              scaffoldBackgroundColor: AppColors.background,
+              useMaterial3: true,
+            ),
+            home: skipPreload ? child : _AssetPrecacher(child: child!),
+          );
+        },
+        child: home ?? const LoginScreen(),
+      ),
     );
   }
 }
@@ -43,13 +58,13 @@ class _AssetPrecacher extends StatefulWidget {
 }
 
 class _AssetPrecacherState extends State<_AssetPrecacher> {
-  bool _precached = false;
+  bool _started = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_precached) {
-      _precached = true;
+    if (!_started) {
+      _started = true;
       AppAssets.precacheAll(context);
     }
   }
