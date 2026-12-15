@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pradhul_test/core/constants/app_assets.dart';
 import 'package:pradhul_test/core/theme/app_colors.dart';
+import 'package:pradhul_test/view/auth/widgets/choose_account_dialog.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -66,7 +67,7 @@ class LoginScreen extends StatelessWidget {
                 width: 328.w,
                 height: 48.h,
                 child: OutlinedButton(
-                  onPressed: () {},
+                  onPressed: () => ChooseAccountDialog.show(context),
                   style: OutlinedButton.styleFrom(
                     backgroundColor: AppColors.background,
                     side: BorderSide(
