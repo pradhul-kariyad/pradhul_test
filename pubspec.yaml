@@ -34,7 +34,7 @@ dependencies:
   cupertino_icons: ^2.0.0
   material_ui: any
   flutter_screenutil: ^5.9.3
-  google_fonts: ^6.2.1
+  google_fonts: ^9.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

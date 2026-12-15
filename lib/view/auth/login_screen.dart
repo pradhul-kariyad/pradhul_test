@@ -14,9 +14,10 @@ class LoginScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Column(
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(height: 36.h),
@@ -60,6 +61,7 @@ class LoginScreen extends StatelessWidget {
                   AppAssets.objectsIllustration,
                   width: 292.w,
                   fit: BoxFit.contain,
+                  gaplessPlayback: true,
                 ),
               ),
               SizedBox(height: 82.h),
@@ -85,15 +87,19 @@ class LoginScreen extends StatelessWidget {
                         AppAssets.googleIcon,
                         width: 22.w,
                         height: 22.w,
+                        gaplessPlayback: true,
                       ),
                       SizedBox(width: 14.w),
-                      Text(
-                        'Continue With Google',
-                        style: GoogleFonts.inter(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 14.sp,
-                          height: 1.0,
-                          color: AppColors.black,
+                      Flexible(
+                        child: Text(
+                          'Continue With Google',
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14.sp,
+                            height: 1.0,
+                            color: AppColors.black,
+                          ),
                         ),
                       ),
                     ],
@@ -136,6 +142,7 @@ class LoginScreen extends StatelessWidget {
               SizedBox(height: 28.h),
             ],
           ),
+        ),
         ),
       ),
     );

@@ -13,4 +13,6 @@ class AppColors {
   static const Color homeScaffoldBg = Color(0xFFEBEBEB);
   static const Color cardShadow = Color(0x40000000);
   static const Color searchBorder = Color(0x66000000);
+  static const Color cancelButtonBg = Color(0xFFCCCCCC);
+  static const Color primaryBlue = Color(0xFF1782FF);
 }

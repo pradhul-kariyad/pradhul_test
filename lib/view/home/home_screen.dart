@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pradhul_test/core/constants/app_assets.dart';
 import 'package:pradhul_test/core/theme/app_colors.dart';
+import 'package:pradhul_test/view/home/widgets/add_user_dialog.dart';
+import 'package:pradhul_test/view/home/widgets/sort_bottom_sheet.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -36,6 +38,7 @@ class HomeScreen extends StatelessWidget {
                 width: 18.w,
                 height: 18.w,
                 fit: BoxFit.contain,
+                gaplessPlayback: true,
               ),
               SizedBox(width: 6.w),
               Text(
@@ -51,12 +54,15 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 12.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: 14.h),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 14.h),
             Row(
               children: [
                 Expanded(
@@ -84,6 +90,7 @@ class HomeScreen extends StatelessWidget {
                             width: 18.w,
                             height: 18.w,
                             fit: BoxFit.contain,
+                            gaplessPlayback: true,
                           ),
                         ),
                         filled: true,
@@ -109,7 +116,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SizedBox(width: 10.w),
                 GestureDetector(
-                  onTap: () {},
+                  onTap: () => SortBottomSheet.show(context),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8.r),
                     child: Image.asset(
@@ -117,6 +124,7 @@ class HomeScreen extends StatelessWidget {
                       width: 34.w,
                       height: 34.w,
                       fit: BoxFit.cover,
+                      gaplessPlayback: true,
                     ),
                   ),
                 ),
@@ -132,11 +140,14 @@ class HomeScreen extends StatelessWidget {
                 color: AppColors.black,
               ),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 8.h),
+              ],
+            ),
+          ),
             Expanded(
               child: ListView.separated(
                 itemCount: _sampleUsers.length,
-                padding: EdgeInsets.only(bottom: 84.h),
+                padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 84.h),
                 separatorBuilder: (context, index) => SizedBox(height: 10.h),
                 itemBuilder: (context, index) {
                   final user = _sampleUsers[index];
@@ -148,11 +159,11 @@ class HomeScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.background,
                       borderRadius: BorderRadius.circular(12.r),
-                      boxShadow: const [
+                      boxShadow: [
                         BoxShadow(
-                          color: AppColors.cardShadow,
+                          color: AppColors.black.withValues(alpha: 0.12),
                           blurRadius: 4,
-                          offset: Offset(0, 0),
+                          offset: const Offset(0, 1),
                         ),
                       ],
                     ),
@@ -198,14 +209,13 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
             ),
-          ],
-        ),
+        ],
       ),
       floatingActionButton: SizedBox(
         width: 56.w,
         height: 56.w,
         child: FloatingActionButton(
-          onPressed: () {},
+          onPressed: () => AddUserDialog.show(context),
           backgroundColor: AppColors.homeAppBarBg,
           shape: const CircleBorder(),
           elevation: 4,
@@ -214,6 +224,7 @@ class HomeScreen extends StatelessWidget {
             width: 18.w,
             height: 18.w,
             fit: BoxFit.contain,
+            gaplessPlayback: true,
           ),
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pradhul_test/core/constants/app_assets.dart';
 import 'package:pradhul_test/core/theme/app_colors.dart';
+import 'package:pradhul_test/view/home/home_screen.dart';
 
 class ChooseAccountDialog extends StatelessWidget {
   const ChooseAccountDialog({super.key});
@@ -58,7 +59,14 @@ class ChooseAccountDialog extends StatelessWidget {
             SizedBox(height: 16.h),
             for (final account in _accounts) ...[
               InkWell(
-                onTap: () => Navigator.of(context).pop(),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const HomeScreen(),
+                    ),
+                  );
+                },
                 borderRadius: BorderRadius.circular(8.r),
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 10.h),
@@ -126,6 +134,7 @@ class ChooseAccountDialog extends StatelessWidget {
                       width: 22.w,
                       height: 22.w,
                       fit: BoxFit.contain,
+                      gaplessPlayback: true,
                     ),
                     SizedBox(width: 12.w),
                     Text(
