@@ -9,4 +9,8 @@ class AppColors {
   static const Color linkBlue = Color(0xFF2873F0);
   static const Color black = Color(0xFF000000);
   static const Color buttonBorder = Color(0x4D000000);
+  static const Color homeAppBarBg = Color(0xFF100E09);
+  static const Color homeScaffoldBg = Color(0xFFEBEBEB);
+  static const Color cardShadow = Color(0x40000000);
+  static const Color searchBorder = Color(0x66000000);
 }
