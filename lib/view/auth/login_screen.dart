@@ -1,0 +1,142 @@
+import 'package:flutter/gestures.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:pradhul_test/core/constants/app_assets.dart';
+import 'package:pradhul_test/core/theme/app_colors.dart';
+
+class LoginScreen extends StatelessWidget {
+  const LoginScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 36.h),
+              Text(
+                'Login or create an Account',
+                style: GoogleFonts.montserrat(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 18.sp,
+                  height: 1.0,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              SizedBox(height: 52.h),
+              Center(
+                child: Column(
+                  children: [
+                    Text(
+                      'Welcome',
+                      style: GoogleFonts.montserrat(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 26.sp,
+                        height: 1.2,
+                        color: AppColors.brandBlue,
+                      ),
+                    ),
+                    Text(
+                      'TOTAL-X',
+                      style: GoogleFonts.montserrat(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 29.sp,
+                        height: 1.2,
+                        color: AppColors.brandBlue,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 36.h),
+              Center(
+                child: Image.asset(
+                  AppAssets.objectsIllustration,
+                  width: 292.w,
+                  fit: BoxFit.contain,
+                ),
+              ),
+              SizedBox(height: 82.h),
+              SizedBox(
+                width: 328.w,
+                height: 48.h,
+                child: OutlinedButton(
+                  onPressed: () {},
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.background,
+                    side: BorderSide(
+                      color: AppColors.buttonBorder,
+                      width: 1.w,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        AppAssets.googleIcon,
+                        width: 22.w,
+                        height: 22.w,
+                      ),
+                      SizedBox(width: 14.w),
+                      Text(
+                        'Continue With Google',
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w400,
+                          fontSize: 14.sp,
+                          height: 1.0,
+                          color: AppColors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 14.h),
+              RichText(
+                text: TextSpan(
+                  style: GoogleFonts.montserrat(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 11.sp,
+                    height: 1.4,
+                    color: AppColors.black,
+                  ),
+                  children: [
+                    const TextSpan(text: 'By Continuing, I agree to TotalX’s '),
+                    TextSpan(
+                      text: 'Terms and condition',
+                      style: GoogleFonts.montserrat(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11.sp,
+                        color: AppColors.linkBlue,
+                      ),
+                      recognizer: TapGestureRecognizer()..onTap = () {},
+                    ),
+                    const TextSpan(text: ' & '),
+                    TextSpan(
+                      text: 'privacy policy',
+                      style: GoogleFonts.montserrat(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 11.sp,
+                        color: AppColors.linkBlue,
+                      ),
+                      recognizer: TapGestureRecognizer()..onTap = () {},
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 28.h),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
