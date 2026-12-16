@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -52,8 +53,8 @@ class _AddUserDialogState extends State<AddUserDialog> {
     FocusManager.instance.primaryFocus?.unfocus();
     final file = await _picker.pickImage(
       source: ImageSource.gallery,
-      maxWidth: 500,
-      imageQuality: 50,
+      maxWidth: kIsWeb ? null : 500,
+      imageQuality: kIsWeb ? null : 50,
       requestFullMetadata: false,
     );
     if (file == null) return;

@@ -16,6 +16,12 @@ class ImageCompressor {
         ? img.copyResize(decoded, width: 400)
         : decoded;
 
-    return Uint8List.fromList(img.encodeJpg(resized, quality: 65));
+    final flattened = img.Image(
+      width: resized.width,
+      height: resized.height,
+    )..clear(img.ColorRgb8(255, 255, 255));
+    img.compositeImage(flattened, resized);
+
+    return Uint8List.fromList(img.encodeJpg(flattened, quality: 65));
   }
 }
