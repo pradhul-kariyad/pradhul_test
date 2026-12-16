@@ -1,11 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pradhul_test/bloc/auth/auth_bloc.dart';
+import 'package:pradhul_test/bloc/auth/auth_event.dart';
 import 'package:pradhul_test/core/constants/app_assets.dart';
 import 'package:pradhul_test/core/theme/app_colors.dart';
-import 'package:pradhul_test/view/home/home_screen.dart';
 
-class ChooseAccountDialog extends StatelessWidget {
+class ChooseAccountDialog extends StatefulWidget {
   const ChooseAccountDialog({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -16,23 +18,42 @@ class ChooseAccountDialog extends StatelessWidget {
     );
   }
 
-  static const List<({String name, String email, Color avatarBg})> _accounts = [
+  @override
+  State<ChooseAccountDialog> createState() => _ChooseAccountDialogState();
+}
+
+class _ChooseAccountDialogState extends State<ChooseAccountDialog> {
+  String? _demoNotice;
+
+  static const List<({String name, String email, String avatar})> _accounts = [
     (
       name: 'Jaseel Rahman',
       email: 'exampleexample@gmail.com',
-      avatarBg: Color(0xFFE3EEF8),
+      avatar: AppAssets.avatarJaseel,
     ),
     (
       name: 'Anshaf MK',
       email: 'exampleexample@gmail.com',
-      avatarBg: Color(0xFFE8F2EA),
+      avatar: AppAssets.avatarAnshaf,
     ),
     (
       name: 'Sidhu Ramu',
       email: 'exampleexample@gmail.com',
-      avatarBg: Color(0xFFF5EAE6),
+      avatar: AppAssets.avatarSidhu,
     ),
   ];
+
+  void _onDemoAccountTap(String name) {
+    setState(() {
+      _demoNotice =
+          '$name is a demo account. Please tap "Add Another Account" to sign in.';
+    });
+  }
+
+  void _onAddAnotherAccount() {
+    Navigator.of(context).pop();
+    context.read<AuthBloc>().add(const GoogleSignInEvent());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,26 +80,19 @@ class ChooseAccountDialog extends StatelessWidget {
             SizedBox(height: 16.h),
             for (final account in _accounts) ...[
               InkWell(
-                onTap: () {
-                  Navigator.of(context).pop();
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const HomeScreen(),
-                    ),
-                  );
-                },
+                onTap: () => _onDemoAccountTap(account.name),
                 borderRadius: BorderRadius.circular(8.r),
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 10.h),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        radius: 18.r,
-                        backgroundColor: account.avatarBg,
-                        child: Icon(
-                          Icons.person,
-                          size: 20.sp,
-                          color: AppColors.textPrimary.withValues(alpha: 0.7),
+                      ClipOval(
+                        child: Image.asset(
+                          account.avatar,
+                          width: 36.w,
+                          height: 36.w,
+                          fit: BoxFit.cover,
+                          gaplessPlayback: true,
                         ),
                       ),
                       SizedBox(width: 12.w),
@@ -102,7 +116,7 @@ class ChooseAccountDialog extends StatelessWidget {
                                 fontSize: 12.sp,
                                 height: 1.6,
                                 color: AppColors.textPrimary.withValues(
-                                  alpha: 0.6,
+                                  alpha: 0.5,
                                 ),
                               ),
                             ),
@@ -123,7 +137,7 @@ class ChooseAccountDialog extends StatelessWidget {
               ),
             ],
             InkWell(
-              onTap: () => Navigator.of(context).pop(),
+              onTap: _onAddAnotherAccount,
               borderRadius: BorderRadius.circular(8.r),
               child: Padding(
                 padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 6.w),
@@ -150,6 +164,19 @@ class ChooseAccountDialog extends StatelessWidget {
                 ),
               ),
             ),
+            if (_demoNotice != null) ...[
+              SizedBox(height: 6.h),
+              Text(
+                _demoNotice!,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 11.sp,
+                  height: 1.4,
+                  color: Colors.red.shade700,
+                ),
+              ),
+            ],
             SizedBox(height: 12.h),
             Text(
               'Lorem Ipsum Dolor Sit Amet, Consectetur Adipiscing Elit. '

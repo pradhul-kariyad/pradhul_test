@@ -2,11 +2,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pradhul_test/bloc/auth/auth_bloc.dart';
 import 'package:pradhul_test/bloc/user/user_bloc.dart';
 import 'package:pradhul_test/core/constants/app_assets.dart';
 import 'package:pradhul_test/core/theme/app_colors.dart';
 import 'package:pradhul_test/firebase_options.dart';
 import 'package:pradhul_test/repository/user_repository.dart';
+import 'package:pradhul_test/service/google_auth_service.dart';
 import 'package:pradhul_test/view/auth/login_screen.dart';
 
 Future<void> main() async {
@@ -25,8 +27,11 @@ class TotalXApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => UserBloc(UserRepository()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => UserBloc(UserRepository())),
+        BlocProvider(create: (_) => AuthBloc(GoogleAuthService())),
+      ],
       child: ScreenUtilInit(
         designSize: const Size(360, 800),
         minTextAdapt: true,

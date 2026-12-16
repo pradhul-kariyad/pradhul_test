@@ -12,10 +12,9 @@ class AppAssets {
   static const String vectorFilter = 'assets/images/vector_filter.png';
   static const String userPlaceholder = 'assets/images/user_placeholder.png';
   static const String ellipse48 = 'assets/images/ellipse_48.png';
-  static const String mobilePhone = 'assets/images/mobile_phone.png';
-  static const String countryChevron = 'assets/images/country_chevron.png';
-  static const String arrowBack = 'assets/images/arrow_back.png';
-  static const String smsMessage = 'assets/images/sms_message.png';
+  static const String avatarJaseel = 'assets/images/avatar_jaseel.png';
+  static const String avatarAnshaf = 'assets/images/avatar_anshaf.png';
+  static const String avatarSidhu = 'assets/images/avatar_sidhu.png';
 
   static const List<String> all = [
     objectsIllustration,
@@ -27,10 +26,9 @@ class AppAssets {
     vectorFilter,
     userPlaceholder,
     ellipse48,
-    mobilePhone,
-    countryChevron,
-    arrowBack,
-    smsMessage,
+    avatarJaseel,
+    avatarAnshaf,
+    avatarSidhu,
   ];
 
   static Future<void> precacheAll(BuildContext context) async {
