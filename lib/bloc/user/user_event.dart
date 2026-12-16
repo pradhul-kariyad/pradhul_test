@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:pradhul_test/bloc/user/user_state.dart';
-import 'package:pradhul_test/model/user_model.dart';
+import 'package:total_xtest/bloc/user/user_state.dart';
+import 'package:total_xtest/model/user_model.dart';
 
 abstract class UserEvent extends Equatable {
   const UserEvent();

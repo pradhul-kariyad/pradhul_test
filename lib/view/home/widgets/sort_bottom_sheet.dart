@@ -1,8 +1,8 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pradhul_test/bloc/user/user_state.dart';
-import 'package:pradhul_test/core/theme/app_colors.dart';
+import 'package:total_xtest/bloc/user/user_state.dart';
+import 'package:total_xtest/core/theme/app_colors.dart';
 
 class SortBottomSheet extends StatefulWidget {
   const SortBottomSheet({

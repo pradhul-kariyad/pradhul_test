@@ -3,18 +3,39 @@ import 'dart:typed_data';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pradhul_test/core/theme/app_colors.dart';
-import 'package:pradhul_test/model/user_model.dart';
+import 'package:total_xtest/core/theme/app_colors.dart';
+import 'package:total_xtest/model/user_model.dart';
 
-class UserCard extends StatelessWidget {
+class UserCard extends StatefulWidget {
   const UserCard({super.key, required this.user});
 
   final UserModel user;
 
-  Uint8List? _decodeImage() {
-    if (user.imageBase64.isEmpty) return null;
+  @override
+  State<UserCard> createState() => _UserCardState();
+}
+
+class _UserCardState extends State<UserCard> {
+  Uint8List? _cachedImageBytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _cachedImageBytes = _decodeImage(widget.user.imageBase64);
+  }
+
+  @override
+  void didUpdateWidget(covariant UserCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user.imageBase64 != widget.user.imageBase64) {
+      _cachedImageBytes = _decodeImage(widget.user.imageBase64);
+    }
+  }
+
+  Uint8List? _decodeImage(String base64Str) {
+    if (base64Str.isEmpty) return null;
     try {
-      return base64Decode(user.imageBase64);
+      return base64Decode(base64Str);
     } catch (_) {
       return null;
     }
@@ -34,7 +55,8 @@ class UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final imageBytes = _decodeImage();
+    final user = widget.user;
+    final imageBytes = _cachedImageBytes;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),

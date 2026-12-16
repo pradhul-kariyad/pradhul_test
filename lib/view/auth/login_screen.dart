@@ -1,14 +1,15 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pradhul_test/bloc/auth/auth_bloc.dart';
-import 'package:pradhul_test/bloc/auth/auth_state.dart';
-import 'package:pradhul_test/core/constants/app_assets.dart';
-import 'package:pradhul_test/core/theme/app_colors.dart';
-import 'package:pradhul_test/view/auth/widgets/choose_account_dialog.dart';
-import 'package:pradhul_test/view/home/home_screen.dart';
+import 'package:total_xtest/bloc/auth/auth_bloc.dart';
+import 'package:total_xtest/bloc/auth/auth_state.dart';
+import 'package:total_xtest/core/constants/app_assets.dart';
+import 'package:total_xtest/core/theme/app_colors.dart';
+import 'package:total_xtest/view/auth/widgets/choose_account_dialog.dart';
+import 'package:total_xtest/view/home/home_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -35,10 +36,25 @@ class LoginScreen extends StatelessWidget {
       builder: (context, state) {
         final isLoading = state.status == AuthStatus.loading;
 
-        return Scaffold(
-          backgroundColor: AppColors.background,
-          body: SafeArea(
-            child: SingleChildScrollView(
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: AppColors.black,
+            statusBarIconBrightness: Brightness.light,
+            statusBarBrightness: Brightness.dark,
+          ),
+          child: Scaffold(
+            backgroundColor: AppColors.background,
+            body: Column(
+              children: [
+                Container(
+                  width: double.infinity,
+                  height: MediaQuery.paddingOf(context).top,
+                  color: AppColors.black,
+                ),
+                Expanded(
+                  child: SafeArea(
+                    top: false,
+                    child: SingleChildScrollView(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: Column(
@@ -109,14 +125,15 @@ class LoginScreen extends StatelessWidget {
                         ),
                         child: isLoading
                             ? SizedBox(
-                                width: 20.w,
-                                height: 20.w,
+                                width: 16.w,
+                                height: 16.w,
                                 child: CircularProgressIndicator(
-                                  strokeWidth: 2.w,
-                                  color: AppColors.homeAppBarBg,
+                                  strokeWidth: 1.8.w,
+                                  color: AppColors.buttonBorder,
                                 ),
                               )
                             : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Image.asset(
                                     AppAssets.googleIcon,
@@ -152,7 +169,8 @@ class LoginScreen extends StatelessWidget {
                         ),
                         children: [
                           const TextSpan(
-                              text: 'By Continuing, I agree to TotalX’s '),
+                            text: 'By Continuing, I agree to TotalX’s ',
+                          ),
                           TextSpan(
                             text: 'Terms and condition',
                             style: GoogleFonts.montserrat(
@@ -179,6 +197,10 @@ class LoginScreen extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+                  ),
+                ),
+              ],
             ),
           ),
         );

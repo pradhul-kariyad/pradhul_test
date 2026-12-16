@@ -31,6 +31,22 @@ class AppAssets {
     avatarSidhu,
   ];
 
+  static Future<void> precacheStartup(BuildContext context) async {
+    await Future.wait([
+      precacheImage(const AssetImage(objectsIllustration), context),
+      precacheImage(const AssetImage(googleIcon), context),
+    ]);
+  }
+
+  static Future<void> precacheHome(BuildContext context) async {
+    await Future.wait([
+      precacheImage(const AssetImage(mapsAndFlags), context),
+      precacheImage(const AssetImage(magnifyingGlass), context),
+      precacheImage(const AssetImage(vectorFilter), context),
+      precacheImage(const AssetImage(vectorPlus), context),
+    ]);
+  }
+
   static Future<void> precacheAll(BuildContext context) async {
     await Future.wait(
       all.map((path) => precacheImage(AssetImage(path), context)),

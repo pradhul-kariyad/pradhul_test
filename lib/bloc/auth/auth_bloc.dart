@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pradhul_test/bloc/auth/auth_event.dart';
-import 'package:pradhul_test/bloc/auth/auth_state.dart';
-import 'package:pradhul_test/service/google_auth_service.dart';
+import 'package:total_xtest/bloc/auth/auth_event.dart';
+import 'package:total_xtest/bloc/auth/auth_state.dart';
+import 'package:total_xtest/service/google_auth_service.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._service) : super(const AuthState()) {

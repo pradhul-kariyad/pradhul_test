@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pradhul_test/main.dart';
+import 'package:total_xtest/main.dart';
 
 void main() {
   testWidgets('LoginScreen renders welcome text', (WidgetTester tester) async {

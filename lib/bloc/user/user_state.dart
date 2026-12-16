@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
-import 'package:pradhul_test/model/user_model.dart';
+import 'package:total_xtest/model/user_model.dart';
 
 enum AgeFilter {
   all('All'),

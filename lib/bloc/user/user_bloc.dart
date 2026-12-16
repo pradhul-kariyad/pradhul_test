@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pradhul_test/bloc/user/user_event.dart';
-import 'package:pradhul_test/bloc/user/user_state.dart';
-import 'package:pradhul_test/model/user_model.dart';
-import 'package:pradhul_test/repository/user_repository.dart';
+import 'package:total_xtest/bloc/user/user_event.dart';
+import 'package:total_xtest/bloc/user/user_state.dart';
+import 'package:total_xtest/model/user_model.dart';
+import 'package:total_xtest/repository/user_repository.dart';
 
 class UserBloc extends Bloc<UserEvent, UserState> {
   UserBloc(this._repository) : super(const UserState()) {

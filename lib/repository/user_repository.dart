@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:pradhul_test/model/user_model.dart';
+import 'package:total_xtest/model/user_model.dart';
 
 class UserPageResult {
   const UserPageResult({
@@ -14,13 +14,13 @@ class UserPageResult {
 }
 
 class UserRepository {
-  UserRepository({FirebaseFirestore? firestore}) : _firestore = firestore;
+  UserRepository({this.firestore});
 
-  final FirebaseFirestore? _firestore;
+  final FirebaseFirestore? firestore;
   static const int pageSize = 10;
 
   CollectionReference<Map<String, dynamic>> get _usersRef =>
-      (_firestore ?? FirebaseFirestore.instance).collection('users');
+      (firestore ?? FirebaseFirestore.instance).collection('users');
 
   Future<UserPageResult> fetchUsers({
     DocumentSnapshot<Map<String, dynamic>>? lastDoc,

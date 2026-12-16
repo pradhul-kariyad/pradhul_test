@@ -5,12 +5,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pradhul_test/bloc/user/user_bloc.dart';
-import 'package:pradhul_test/bloc/user/user_event.dart';
-import 'package:pradhul_test/core/constants/app_assets.dart';
-import 'package:pradhul_test/core/theme/app_colors.dart';
-import 'package:pradhul_test/core/utils/image_compressor.dart';
-import 'package:pradhul_test/model/user_model.dart';
+import 'package:total_xtest/bloc/user/user_bloc.dart';
+import 'package:total_xtest/bloc/user/user_event.dart';
+import 'package:total_xtest/core/constants/app_assets.dart';
+import 'package:total_xtest/core/theme/app_colors.dart';
+import 'package:total_xtest/core/utils/image_compressor.dart';
+import 'package:total_xtest/model/user_model.dart';
 
 class AddUserDialog extends StatefulWidget {
   const AddUserDialog({super.key});
@@ -38,6 +38,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
   String _imageBase64 = '';
   bool _showImageError = false;
   bool _submitted = false;
+  bool _isPickingImage = false;
 
   @override
   void dispose() {
@@ -48,20 +49,29 @@ class _AddUserDialogState extends State<AddUserDialog> {
   }
 
   Future<void> _pickImage() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final file = await _picker.pickImage(
       source: ImageSource.gallery,
       maxWidth: 500,
       imageQuality: 50,
+      requestFullMetadata: false,
     );
     if (file == null) return;
-    final rawBytes = await file.readAsBytes();
-    final bytes = await ImageCompressor.compress(rawBytes);
-    if (!mounted) return;
-    setState(() {
-      _imageBytes = bytes;
-      _imageBase64 = base64Encode(bytes);
-      _showImageError = false;
-    });
+    setState(() => _isPickingImage = true);
+    try {
+      final rawBytes = await file.readAsBytes();
+      final bytes = await ImageCompressor.compress(rawBytes);
+      if (!mounted) return;
+      setState(() {
+        _imageBytes = bytes;
+        _imageBase64 = base64Encode(bytes);
+        _showImageError = false;
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _isPickingImage = false);
+      }
+    }
   }
 
   void _onSave() {
@@ -116,7 +126,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
                 SizedBox(height: 12.h),
                 Center(
                   child: GestureDetector(
-                    onTap: _pickImage,
+                    onTap: _isPickingImage ? null : _pickImage,
                     child: SizedBox(
                       width: 84.w,
                       height: 78.w,
@@ -141,26 +151,33 @@ class _AddUserDialogState extends State<AddUserDialog> {
                               fit: BoxFit.contain,
                               gaplessPlayback: true,
                             ),
+                          if (_isPickingImage)
+                            Container(
+                              width: 75.w,
+                              height: 75.w,
+                              decoration: BoxDecoration(
+                                color: AppColors.background.withValues(
+                                  alpha: 0.65,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: SizedBox(
+                                width: 16.w,
+                                height: 16.w,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 1.8.w,
+                                  color: AppColors.buttonBorder,
+                                ),
+                              ),
+                            ),
                           Positioned(
                             bottom: 0,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Image.asset(
-                                  AppAssets.ellipse48,
-                                  width: 82.w,
-                                  fit: BoxFit.contain,
-                                  gaplessPlayback: true,
-                                ),
-                                Padding(
-                                  padding: EdgeInsets.only(bottom: 3.h),
-                                  child: Icon(
-                                    Icons.camera_alt_outlined,
-                                    size: 16.sp,
-                                    color: AppColors.background,
-                                  ),
-                                ),
-                              ],
+                            child: Image.asset(
+                              AppAssets.ellipse48,
+                              width: 82.w,
+                              fit: BoxFit.contain,
+                              gaplessPlayback: true,
                             ),
                           ),
                         ],

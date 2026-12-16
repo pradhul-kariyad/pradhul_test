@@ -12,7 +12,20 @@
           "package_name": "com.example.pradhul_test"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1025605140418-d3hp0e3mdsalsku68ie3v5fkmsg67rtm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.pradhul_test",
+            "certificate_hash": "7f9b72c1ce4855a27b59d17ec1d21e265ec5902e"
+          }
+        },
+        {
+          "client_id": "1025605140418-f199g67oorp0jub7ne7acd3ltkkl7avb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAOXVDrcOqJshL72gFPODOQ-gONTEbx_cc"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1025605140418-f199g67oorp0jub7ne7acd3ltkkl7avb.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1025605140418-r8nqdub1s5lkhti4mfp0bgtfbfpdb2pk.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.pradhulTest"
+              }
+            }
+          ]
         }
       }
     }

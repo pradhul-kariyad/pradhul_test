@@ -57,22 +57,24 @@ class DefaultFirebaseOptions {
     projectId: 'total-xtest',
     storageBucket: 'total-xtest.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDYAdJGuwg9jKjjLtNCTApIuwW7o8bEDNg',
     appId: '1:1025605140418:ios:cecf1828206f396e9c605b',
     messagingSenderId: '1025605140418',
     projectId: 'total-xtest',
     storageBucket: 'total-xtest.firebasestorage.app',
+    androidClientId: '1025605140418-d3hp0e3mdsalsku68ie3v5fkmsg67rtm.apps.googleusercontent.com',
+    iosClientId: '1025605140418-r8nqdub1s5lkhti4mfp0bgtfbfpdb2pk.apps.googleusercontent.com',
     iosBundleId: 'com.example.pradhulTest',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyDYAdJGuwg9jKjjLtNCTApIuwW7o8bEDNg',
     appId: '1:1025605140418:ios:cecf1828206f396e9c605b',
     messagingSenderId: '1025605140418',
     projectId: 'total-xtest',
     storageBucket: 'total-xtest.firebasestorage.app',
+    androidClientId: '1025605140418-d3hp0e3mdsalsku68ie3v5fkmsg67rtm.apps.googleusercontent.com',
+    iosClientId: '1025605140418-r8nqdub1s5lkhti4mfp0bgtfbfpdb2pk.apps.googleusercontent.com',
     iosBundleId: 'com.example.pradhulTest',
   );
 

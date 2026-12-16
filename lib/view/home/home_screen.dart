@@ -1,15 +1,18 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pradhul_test/bloc/user/user_bloc.dart';
-import 'package:pradhul_test/bloc/user/user_event.dart';
-import 'package:pradhul_test/bloc/user/user_state.dart';
-import 'package:pradhul_test/core/constants/app_assets.dart';
-import 'package:pradhul_test/core/theme/app_colors.dart';
-import 'package:pradhul_test/view/home/widgets/add_user_dialog.dart';
-import 'package:pradhul_test/view/home/widgets/sort_bottom_sheet.dart';
-import 'package:pradhul_test/view/home/widgets/user_card.dart';
+import 'package:total_xtest/bloc/user/user_bloc.dart';
+import 'package:total_xtest/bloc/user/user_event.dart';
+import 'package:total_xtest/bloc/user/user_state.dart';
+import 'package:total_xtest/core/constants/app_assets.dart';
+import 'package:total_xtest/core/theme/app_colors.dart';
+import 'package:total_xtest/core/widgets/shimmer_box.dart';
+import 'package:total_xtest/view/home/widgets/add_user_dialog.dart';
+import 'package:total_xtest/view/home/widgets/sort_bottom_sheet.dart';
+import 'package:total_xtest/view/home/widgets/user_card.dart';
+import 'package:total_xtest/view/home/widgets/user_list_skeleton.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -59,40 +62,52 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.homeScaffoldBg,
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(69.h),
-        child: AppBar(
-          backgroundColor: AppColors.homeAppBarBg,
-          elevation: 0,
-          automaticallyImplyLeading: false,
-          titleSpacing: 16.w,
-          toolbarHeight: 69.h,
-          title: Row(
-            children: [
-              Image.asset(
-                AppAssets.mapsAndFlags,
-                width: 18.w,
-                height: 18.w,
-                fit: BoxFit.contain,
-                gaplessPlayback: true,
-              ),
-              SizedBox(width: 6.w),
-              Text(
-                'Kozhikode, Kerala',
-                style: GoogleFonts.montserrat(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14.sp,
-                  height: 1.0,
-                  color: AppColors.background,
-                ),
-              ),
-            ],
-          ),
-        ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: AppColors.black,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
       ),
-      body: BlocBuilder<UserBloc, UserState>(
+      child: Scaffold(
+        backgroundColor: AppColors.homeScaffoldBg,
+        resizeToAvoidBottomInset: false,
+        body: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              height: MediaQuery.paddingOf(context).top,
+              color: AppColors.black,
+            ),
+            Container(
+              width: double.infinity,
+              height: 69.h,
+              color: AppColors.homeAppBarBg,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              alignment: Alignment.centerLeft,
+              child: Row(
+                children: [
+                  Image.asset(
+                    AppAssets.mapsAndFlags,
+                    width: 18.w,
+                    height: 18.w,
+                    fit: BoxFit.contain,
+                    gaplessPlayback: true,
+                  ),
+                  SizedBox(width: 6.w),
+                  Text(
+                    'Nilambur',
+                    style: GoogleFonts.montserrat(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14.sp,
+                      height: 1.0,
+                      color: AppColors.background,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: BlocBuilder<UserBloc, UserState>(
         builder: (context, state) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,7 +208,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           );
         },
-      ),
+              ),
+            ),
+          ],
+        ),
       floatingActionButton: SizedBox(
         width: 56.w,
         height: 56.w,
@@ -211,20 +229,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
   Widget _buildLoader() {
-    return Center(
-      child: SizedBox(
-        width: 24.w,
-        height: 24.w,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.5.w,
-          color: AppColors.homeAppBarBg,
-        ),
-      ),
-    );
+    return const UserListSkeleton();
   }
 
   Widget _buildBody(BuildContext context, UserState state) {
@@ -266,13 +276,13 @@ class _HomeScreenState extends State<HomeScreen> {
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: state.filteredUsers.length + (isLoadingMore ? 1 : 0),
-        padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 84.h),
+        padding: EdgeInsets.fromLTRB(12.w, 4.h, 12.w, 16.h),
         separatorBuilder: (context, index) => SizedBox(height: 10.h),
         itemBuilder: (context, index) {
           if (index >= state.filteredUsers.length) {
             return Padding(
-              padding: EdgeInsets.symmetric(vertical: 12.h),
-              child: _buildLoader(),
+              padding: EdgeInsets.symmetric(vertical: 6.h),
+              child: const ShimmerScope(child: UserCardSkeleton()),
             );
           }
           return UserCard(user: state.filteredUsers[index]);

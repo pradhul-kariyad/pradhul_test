@@ -2,10 +2,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pradhul_test/bloc/auth/auth_bloc.dart';
-import 'package:pradhul_test/bloc/auth/auth_event.dart';
-import 'package:pradhul_test/core/constants/app_assets.dart';
-import 'package:pradhul_test/core/theme/app_colors.dart';
+import 'package:total_xtest/bloc/auth/auth_bloc.dart';
+import 'package:total_xtest/bloc/auth/auth_event.dart';
+import 'package:total_xtest/core/constants/app_assets.dart';
+import 'package:total_xtest/core/theme/app_colors.dart';
 
 class ChooseAccountDialog extends StatefulWidget {
   const ChooseAccountDialog({super.key});
