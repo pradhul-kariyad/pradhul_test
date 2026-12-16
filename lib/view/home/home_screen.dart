@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(width: 6.w),
               Text(
-                'Nilambur',
+                'Kozhikode, Kerala',
                 style: GoogleFonts.montserrat(
                   fontWeight: FontWeight.w500,
                   fontSize: 14.sp,

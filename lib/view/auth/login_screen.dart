@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pradhul_test/core/constants/app_assets.dart';
 import 'package:pradhul_test/core/theme/app_colors.dart';
-import 'package:pradhul_test/view/auth/widgets/choose_account_dialog.dart';
+import 'package:pradhul_test/view/auth/mobile_login_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -69,7 +69,13 @@ class LoginScreen extends StatelessWidget {
                 width: 328.w,
                 height: 48.h,
                 child: OutlinedButton(
-                  onPressed: () => ChooseAccountDialog.show(context),
+                  onPressed: () => Navigator.of(context).push(
+                    PageRouteBuilder<void>(
+                      pageBuilder: (_, _, _) => const MobileLoginScreen(),
+                      transitionDuration: Duration.zero,
+                      reverseTransitionDuration: Duration.zero,
+                    ),
+                  ),
                   style: OutlinedButton.styleFrom(
                     backgroundColor: AppColors.background,
                     side: BorderSide(
@@ -81,28 +87,16 @@ class LoginScreen extends StatelessWidget {
                     ),
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                   ),
-                  child: Row(
-                    children: [
-                      Image.asset(
-                        AppAssets.googleIcon,
-                        width: 22.w,
-                        height: 22.w,
-                        gaplessPlayback: true,
+                  child: Center(
+                    child: Text(
+                      'Continue With Mobile Number',
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.sp,
+                        height: 1.0,
+                        color: AppColors.black,
                       ),
-                      SizedBox(width: 14.w),
-                      Flexible(
-                        child: Text(
-                          'Continue With Google',
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.inter(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 14.sp,
-                            height: 1.0,
-                            color: AppColors.black,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),

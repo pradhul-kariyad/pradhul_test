@@ -15,4 +15,14 @@ class AppColors {
   static const Color searchBorder = Color(0x66000000);
   static const Color cancelButtonBg = Color(0xFFCCCCCC);
   static const Color primaryBlue = Color(0xFF1782FF);
+  static const Color authHeading = Color(0xFF161C2C);
+  static const Color authPillBg = Color(0xFFEBF0FF);
+  static const Color authSubtitle = Color(0xFF4F596C);
+  static const Color authDivider = Color(0xFFC8D0DC);
+  static const Color authHint = Color(0xFF626D80);
+  static const Color backButtonBorder = Color(0xFFCDD4E1);
+  static const Color authAccentBlue = Color(0xFF2549CF);
+  static const Color pinputBorder = Color(0xFFB4BECE);
+  static const Color verifyDisabledBg = Color(0xFFE7EBF3);
+  static const Color verifyDisabledText = Color(0xFF525D72);
 }

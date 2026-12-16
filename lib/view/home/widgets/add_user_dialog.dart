@@ -37,6 +37,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
   Uint8List? _imageBytes;
   String _imageBase64 = '';
   bool _showImageError = false;
+  bool _submitted = false;
 
   @override
   void dispose() {
@@ -64,6 +65,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
   }
 
   void _onSave() {
+    setState(() => _submitted = true);
     final isFormValid = _formKey.currentState?.validate() ?? false;
     if (_imageBase64.isEmpty) {
       setState(() => _showImageError = true);
@@ -95,7 +97,9 @@ class _AddUserDialogState extends State<AddUserDialog> {
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 18.h),
           child: Form(
             key: _formKey,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
+            autovalidateMode: _submitted
+                ? AutovalidateMode.onUserInteraction
+                : AutovalidateMode.disabled,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,26 +200,6 @@ class _AddUserDialogState extends State<AddUserDialog> {
                   },
                 ),
                 SizedBox(height: 10.h),
-                const _FieldLabel('Phone Number'),
-                SizedBox(height: 4.h),
-                _DialogTextField(
-                  controller: _phoneController,
-                  hintText: 'Enter phone number',
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(10),
-                  ],
-                  validator: (v) {
-                    final value = v?.trim() ?? '';
-                    if (value.isEmpty) return 'Please enter phone number';
-                    if (value.length < 10) {
-                      return 'Enter a valid 10-digit phone number';
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: 10.h),
                 const _FieldLabel('Age'),
                 SizedBox(height: 4.h),
                 _DialogTextField(
@@ -232,6 +216,26 @@ class _AddUserDialogState extends State<AddUserDialog> {
                     final age = int.tryParse(value);
                     if (age == null || age <= 0 || age > 120) {
                       return 'Enter a valid age (1–120)';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 10.h),
+                const _FieldLabel('Contact Number'),
+                SizedBox(height: 4.h),
+                _DialogTextField(
+                  controller: _phoneController,
+                  hintText: 'Enter contact number',
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  validator: (v) {
+                    final value = v?.trim() ?? '';
+                    if (value.isEmpty) return 'Please enter contact number';
+                    if (value.length < 10) {
+                      return 'Enter a valid 10-digit contact number';
                     }
                     return null;
                   },
@@ -319,7 +323,7 @@ class _FieldLabel extends StatelessWidget {
           fontWeight: FontWeight.w400,
           fontSize: 12.sp,
           height: 23 / 12,
-          color: AppColors.textPrimary,
+          color: AppColors.textPrimary.withValues(alpha: 0.65),
         ),
       ),
     );
@@ -369,7 +373,7 @@ class _DialogTextField extends StatelessWidget {
           ),
           isDense: true,
           contentPadding:
-              EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
+              EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
             borderSide: BorderSide(
