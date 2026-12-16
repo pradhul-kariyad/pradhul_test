@@ -99,9 +99,7 @@ class _AddUserDialogState extends State<AddUserDialog> {
     return Dialog(
       backgroundColor: AppColors.background,
       insetPadding: EdgeInsets.symmetric(horizontal: 12.w),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       child: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 18.h),
@@ -389,8 +387,10 @@ class _DialogTextField extends StatelessWidget {
             color: AppColors.textPrimary.withValues(alpha: 0.45),
           ),
           isDense: true,
-          contentPadding:
-              EdgeInsets.symmetric(horizontal: 14.w, vertical: 15.h),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: 14.w,
+            vertical: 15.h,
+          ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
             borderSide: BorderSide(
@@ -400,10 +400,7 @@ class _DialogTextField extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
-            borderSide: BorderSide(
-              color: AppColors.primaryBlue,
-              width: 1.w,
-            ),
+            borderSide: BorderSide(color: AppColors.primaryBlue, width: 1.w),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
@@ -414,10 +411,7 @@ class _DialogTextField extends StatelessWidget {
           ),
           focusedErrorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),
-            borderSide: BorderSide(
-              color: AppColors.primaryBlue,
-              width: 1.w,
-            ),
+            borderSide: BorderSide(color: AppColors.primaryBlue, width: 1.w),
           ),
         ),
       ),

@@ -108,128 +108,135 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             Expanded(
               child: BlocBuilder<UserBloc, UserState>(
-        builder: (context, state) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 14.h),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: SizedBox(
-                            height: 44.h,
-                            child: TextFormField(
-                              controller: _searchController,
-                              onChanged: (value) => context
-                                  .read<UserBloc>()
-                                  .add(SearchUsersEvent(value)),
+                builder: (context, state) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12.w),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(height: 14.h),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: SizedBox(
+                                    height: 44.h,
+                                    child: TextFormField(
+                                      controller: _searchController,
+                                      onChanged: (value) => context
+                                          .read<UserBloc>()
+                                          .add(SearchUsersEvent(value)),
+                                      style: GoogleFonts.montserrat(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 13.sp,
+                                        height: 1.0,
+                                        color: AppColors.black,
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: 'Search by name or phone',
+                                        hintStyle: GoogleFonts.montserrat(
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 13.sp,
+                                          height: 1.0,
+                                          color: AppColors.black.withValues(
+                                            alpha: 0.45,
+                                          ),
+                                        ),
+                                        prefixIcon: Padding(
+                                          padding: EdgeInsets.all(12.w),
+                                          child: Image.asset(
+                                            AppAssets.magnifyingGlass,
+                                            width: 18.w,
+                                            height: 18.w,
+                                            fit: BoxFit.contain,
+                                            gaplessPlayback: true,
+                                          ),
+                                        ),
+                                        filled: true,
+                                        fillColor: AppColors.homeScaffoldBg,
+                                        contentPadding: EdgeInsets.symmetric(
+                                          vertical: 12.h,
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            24.r,
+                                          ),
+                                          borderSide: BorderSide(
+                                            color: AppColors.searchBorder,
+                                            width: 1.w,
+                                          ),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            24.r,
+                                          ),
+                                          borderSide: BorderSide(
+                                            color: AppColors.black,
+                                            width: 1.w,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 10.w),
+                                GestureDetector(
+                                  onTap: () => _openSortSheet(state.ageFilter),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(8.r),
+                                    child: Image.asset(
+                                      AppAssets.vectorFilter,
+                                      width: 34.w,
+                                      height: 34.w,
+                                      fit: BoxFit.cover,
+                                      gaplessPlayback: true,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 16.h),
+                            Text(
+                              'Users Lists',
                               style: GoogleFonts.montserrat(
-                                fontWeight: FontWeight.w400,
-                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14.sp,
                                 height: 1.0,
                                 color: AppColors.black,
                               ),
-                              decoration: InputDecoration(
-                                hintText: 'Search by name or phone',
-                                hintStyle: GoogleFonts.montserrat(
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 13.sp,
-                                  height: 1.0,
-                                  color: AppColors.black.withValues(alpha: 0.45),
-                                ),
-                                prefixIcon: Padding(
-                                  padding: EdgeInsets.all(12.w),
-                                  child: Image.asset(
-                                    AppAssets.magnifyingGlass,
-                                    width: 18.w,
-                                    height: 18.w,
-                                    fit: BoxFit.contain,
-                                    gaplessPlayback: true,
-                                  ),
-                                ),
-                                filled: true,
-                                fillColor: AppColors.homeScaffoldBg,
-                                contentPadding:
-                                    EdgeInsets.symmetric(vertical: 12.h),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(24.r),
-                                  borderSide: BorderSide(
-                                    color: AppColors.searchBorder,
-                                    width: 1.w,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(24.r),
-                                  borderSide: BorderSide(
-                                    color: AppColors.black,
-                                    width: 1.w,
-                                  ),
-                                ),
-                              ),
                             ),
-                          ),
+                            SizedBox(height: 8.h),
+                          ],
                         ),
-                        SizedBox(width: 10.w),
-                        GestureDetector(
-                          onTap: () => _openSortSheet(state.ageFilter),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(8.r),
-                            child: Image.asset(
-                              AppAssets.vectorFilter,
-                              width: 34.w,
-                              height: 34.w,
-                              fit: BoxFit.cover,
-                              gaplessPlayback: true,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 16.h),
-                    Text(
-                      'Users Lists',
-                      style: GoogleFonts.montserrat(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14.sp,
-                        height: 1.0,
-                        color: AppColors.black,
                       ),
-                    ),
-                    SizedBox(height: 8.h),
-                  ],
-                ),
-              ),
-              Expanded(child: _buildBody(context, state)),
-            ],
-          );
-        },
+                      Expanded(child: _buildBody(context, state)),
+                    ],
+                  );
+                },
               ),
             ),
           ],
         ),
-      floatingActionButton: SizedBox(
-        width: 56.w,
-        height: 56.w,
-        child: FloatingActionButton(
-          onPressed: () => AddUserDialog.show(context),
-          backgroundColor: AppColors.homeAppBarBg,
-          shape: const CircleBorder(),
-          elevation: 4,
-          child: Image.asset(
-            AppAssets.vectorPlus,
-            width: 18.w,
-            height: 18.w,
-            fit: BoxFit.contain,
-            gaplessPlayback: true,
+        floatingActionButton: SizedBox(
+          width: 56.w,
+          height: 56.w,
+          child: FloatingActionButton(
+            onPressed: () => AddUserDialog.show(context),
+            backgroundColor: AppColors.homeAppBarBg,
+            shape: const CircleBorder(),
+            elevation: 4,
+            child: Image.asset(
+              AppAssets.vectorPlus,
+              width: 18.w,
+              height: 18.w,
+              fit: BoxFit.contain,
+              gaplessPlayback: true,
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 

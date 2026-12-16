@@ -7,6 +7,7 @@ import 'package:total_xtest/bloc/auth/auth_bloc.dart';
 import 'package:total_xtest/bloc/user/user_bloc.dart';
 import 'package:total_xtest/core/theme/app_colors.dart';
 import 'package:total_xtest/core/widgets/asset_precacher.dart';
+import 'package:total_xtest/core/widgets/connectivity_banner.dart';
 import 'package:total_xtest/repository/user_repository.dart';
 import 'package:total_xtest/service/google_auth_service.dart';
 import 'package:total_xtest/view/auth/login_screen.dart';
@@ -43,6 +44,12 @@ class TotalXApp extends StatelessWidget {
               scaffoldBackgroundColor: AppColors.background,
               useMaterial3: true,
             ),
+            builder: (context, appChild) {
+              if (skipPreload || appChild == null) {
+                return appChild ?? const SizedBox();
+              }
+              return ConnectivityBanner(child: appChild);
+            },
             home: skipPreload
                 ? child
                 : AssetPrecacher(
