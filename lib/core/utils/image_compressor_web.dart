@@ -3,25 +3,20 @@ import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:typed_data';
 
+const int _webDirectLimitBytes = 450 * 1024;
+
 @JS('Blob')
 extension type _JSBlob._(JSObject _) implements JSObject {
   external factory _JSBlob(JSArray<JSAny> parts);
 }
 
-@JS('URL.createObjectURL')
-external String _createObjectURL(_JSBlob blob);
+@JS('createImageBitmap')
+external JSPromise<_JSImageBitmap> _createImageBitmap(_JSBlob blob);
 
-@JS('URL.revokeObjectURL')
-external void _revokeObjectURL(String url);
-
-@JS('Image')
-extension type _JSImage._(JSObject _) implements JSObject {
-  external factory _JSImage();
-  external set src(String value);
+extension type _JSImageBitmap._(JSObject _) implements JSObject {
   external int get width;
   external int get height;
-  external set onload(JSFunction? value);
-  external set onerror(JSFunction? value);
+  external void close();
 }
 
 @JS('document.createElement')
@@ -37,58 +32,41 @@ extension type _JSCanvas._(JSObject _) implements JSObject {
 extension type _JSContext2D._(JSObject _) implements JSObject {
   external set fillStyle(String value);
   external void fillRect(num x, num y, num w, num h);
-  external void drawImage(_JSImage image, num dx, num dy, num dw, num dh);
+  external void drawImage(_JSImageBitmap image, num dx, num dy, num dw, num dh);
 }
 
 Future<Uint8List> compressImageBytes(Uint8List bytes) async {
-  final blob = _JSBlob(<JSAny>[bytes.toJS].toJS);
-  final objectUrl = _createObjectURL(blob);
-  final completer = Completer<Uint8List>();
-  final image = _JSImage();
+  if (bytes.lengthInBytes <= _webDirectLimitBytes) {
+    return bytes;
+  }
 
-  image.onload = (() {
-    try {
-      final srcW = image.width;
-      final srcH = image.height;
-      if (srcW <= 0 || srcH <= 0) {
-        completer.complete(bytes);
-        return;
-      }
-      final targetW = srcW > 400 ? 400 : srcW;
-      final targetH = (srcH * targetW / srcW).round();
-      final canvas = _createElement('canvas')
-        ..width = targetW
-        ..height = targetH;
-      final ctx = canvas.getContext('2d')
-        ..fillStyle = '#FFFFFF'
-        ..fillRect(0, 0, targetW, targetH);
-      ctx.drawImage(image, 0, 0, targetW, targetH);
+  _JSImageBitmap? bitmap;
+  try {
+    final blob = _JSBlob(<JSAny>[bytes.toJS].toJS);
+    bitmap = await _createImageBitmap(blob).toDart.timeout(
+      const Duration(seconds: 5),
+    );
+    final srcW = bitmap.width;
+    final srcH = bitmap.height;
+    if (srcW <= 0 || srcH <= 0) return bytes;
 
-      final dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-      final commaIndex = dataUrl.indexOf(',');
-      if (commaIndex == -1) {
-        completer.complete(bytes);
-        return;
-      }
-      completer.complete(base64Decode(dataUrl.substring(commaIndex + 1)));
-    } catch (_) {
-      if (!completer.isCompleted) completer.complete(bytes);
-    } finally {
-      _revokeObjectURL(objectUrl);
-    }
-  }).toJS;
+    final targetW = srcW > 400 ? 400 : srcW;
+    final targetH = (srcH * targetW / srcW).round();
+    final canvas = _createElement('canvas')
+      ..width = targetW
+      ..height = targetH;
+    final ctx = canvas.getContext('2d')
+      ..fillStyle = '#FFFFFF'
+      ..fillRect(0, 0, targetW, targetH);
+    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
 
-  image.onerror = (() {
-    _revokeObjectURL(objectUrl);
-    if (!completer.isCompleted) completer.complete(bytes);
-  }).toJS;
-
-  image.src = objectUrl;
-  return completer.future.timeout(
-    const Duration(seconds: 5),
-    onTimeout: () {
-      _revokeObjectURL(objectUrl);
-      return bytes;
-    },
-  );
+    final dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+    final commaIndex = dataUrl.indexOf(',');
+    if (commaIndex == -1) return bytes;
+    return base64Decode(dataUrl.substring(commaIndex + 1));
+  } catch (_) {
+    return bytes;
+  } finally {
+    bitmap?.close();
+  }
 }

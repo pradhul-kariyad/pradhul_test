@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:total_xtest/bloc/user/user_event.dart';
 import 'package:total_xtest/bloc/user/user_state.dart';
@@ -22,18 +23,13 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     emit(state.copyWith(status: UserStatus.loading, clearLastDoc: true));
     try {
       final result = await _repository.fetchUsers();
-      emit(
-        state.copyWith(
-          status: UserStatus.loaded,
-          allUsers: result.users,
-          filteredUsers: _applyFilters(
-            result.users,
-            state.searchQuery,
-            state.ageFilter,
-          ),
-          lastDoc: result.lastDoc,
-          hasMore: result.hasMore,
-        ),
+      await _emitWithBackfill(
+        emit: emit,
+        initialUsers: result.users,
+        lastDoc: result.lastDoc,
+        hasMore: result.hasMore,
+        query: state.searchQuery,
+        filter: state.ageFilter,
       );
     } catch (e) {
       emit(state.copyWith(status: UserStatus.error, errorMessage: e.toString()));
@@ -85,34 +81,64 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     }
   }
 
-  void _onSearchUsers(
+  Future<void> _onSearchUsers(
     SearchUsersEvent event,
     Emitter<UserState> emit,
-  ) {
-    emit(
-      state.copyWith(
-        searchQuery: event.query,
-        filteredUsers: _applyFilters(
-          state.allUsers,
-          event.query,
-          state.ageFilter,
-        ),
-      ),
+  ) async {
+    await _emitWithBackfill(
+      emit: emit,
+      initialUsers: state.allUsers,
+      lastDoc: state.lastDoc,
+      hasMore: state.hasMore,
+      query: event.query,
+      filter: state.ageFilter,
     );
   }
 
-  void _onSortUsers(
+  Future<void> _onSortUsers(
     SortUsersEvent event,
     Emitter<UserState> emit,
-  ) {
+  ) async {
+    await _emitWithBackfill(
+      emit: emit,
+      initialUsers: state.allUsers,
+      lastDoc: state.lastDoc,
+      hasMore: state.hasMore,
+      query: state.searchQuery,
+      filter: event.filter,
+    );
+  }
+
+  Future<void> _emitWithBackfill({
+    required Emitter<UserState> emit,
+    required List<UserModel> initialUsers,
+    required DocumentSnapshot<Map<String, dynamic>>? lastDoc,
+    required bool hasMore,
+    required String query,
+    required AgeFilter filter,
+  }) async {
+    var allUsers = List<UserModel>.from(initialUsers);
+    var currentLastDoc = lastDoc;
+    var currentHasMore = hasMore;
+    var filtered = _applyFilters(allUsers, query, filter);
+
+    while (filtered.isEmpty && currentHasMore) {
+      final next = await _repository.fetchUsers(lastDoc: currentLastDoc);
+      allUsers = [...allUsers, ...next.users];
+      currentLastDoc = next.lastDoc;
+      currentHasMore = next.hasMore;
+      filtered = _applyFilters(allUsers, query, filter);
+    }
+
     emit(
       state.copyWith(
-        ageFilter: event.filter,
-        filteredUsers: _applyFilters(
-          state.allUsers,
-          state.searchQuery,
-          event.filter,
-        ),
+        status: UserStatus.loaded,
+        searchQuery: query,
+        ageFilter: filter,
+        allUsers: allUsers,
+        filteredUsers: filtered,
+        lastDoc: currentLastDoc,
+        hasMore: currentHasMore,
       ),
     );
   }
