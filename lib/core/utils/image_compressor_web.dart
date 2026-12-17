@@ -3,8 +3,6 @@ import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:typed_data';
 
-const int _webDirectLimitBytes = 450 * 1024;
-
 @JS('Blob')
 extension type _JSBlob._(JSObject _) implements JSObject {
   external factory _JSBlob(JSArray<JSAny> parts);
@@ -19,8 +17,12 @@ extension type _JSImageBitmap._(JSObject _) implements JSObject {
   external void close();
 }
 
-@JS('document.createElement')
-external _JSCanvas _createElement(String tag);
+@JS('document')
+external _JSDocument get _document;
+
+extension type _JSDocument._(JSObject _) implements JSObject {
+  external _JSCanvas createElement(String tag);
+}
 
 extension type _JSCanvas._(JSObject _) implements JSObject {
   external set width(int value);
@@ -36,10 +38,6 @@ extension type _JSContext2D._(JSObject _) implements JSObject {
 }
 
 Future<Uint8List> compressImageBytes(Uint8List bytes) async {
-  if (bytes.lengthInBytes <= _webDirectLimitBytes) {
-    return bytes;
-  }
-
   _JSImageBitmap? bitmap;
   try {
     final blob = _JSBlob(<JSAny>[bytes.toJS].toJS);
@@ -52,7 +50,7 @@ Future<Uint8List> compressImageBytes(Uint8List bytes) async {
 
     final targetW = srcW > 400 ? 400 : srcW;
     final targetH = (srcH * targetW / srcW).round();
-    final canvas = _createElement('canvas')
+    final canvas = _document.createElement('canvas')
       ..width = targetW
       ..height = targetH;
     final ctx = canvas.getContext('2d')

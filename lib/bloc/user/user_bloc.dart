@@ -32,7 +32,9 @@ class UserBloc extends Bloc<UserEvent, UserState> {
         filter: state.ageFilter,
       );
     } catch (e) {
-      emit(state.copyWith(status: UserStatus.error, errorMessage: e.toString()));
+      emit(
+        state.copyWith(status: UserStatus.error, errorMessage: e.toString()),
+      );
     }
   }
 
@@ -64,20 +66,21 @@ class UserBloc extends Bloc<UserEvent, UserState> {
         ),
       );
     } catch (e) {
-      emit(state.copyWith(status: UserStatus.error, errorMessage: e.toString()));
+      emit(
+        state.copyWith(status: UserStatus.error, errorMessage: e.toString()),
+      );
     }
   }
 
-  Future<void> _onAddUser(
-    AddUserEvent event,
-    Emitter<UserState> emit,
-  ) async {
+  Future<void> _onAddUser(AddUserEvent event, Emitter<UserState> emit) async {
     emit(state.copyWith(status: UserStatus.adding));
     try {
       await _repository.addUser(event.user);
       add(const LoadUsersEvent(refresh: true));
     } catch (e) {
-      emit(state.copyWith(status: UserStatus.error, errorMessage: e.toString()));
+      emit(
+        state.copyWith(status: UserStatus.error, errorMessage: e.toString()),
+      );
     }
   }
 
@@ -120,15 +123,16 @@ class UserBloc extends Bloc<UserEvent, UserState> {
     var allUsers = List<UserModel>.from(initialUsers);
     var currentLastDoc = lastDoc;
     var currentHasMore = hasMore;
-    var filtered = _applyFilters(allUsers, query, filter);
+    final isFiltering = query.trim().isNotEmpty || filter != AgeFilter.all;
 
-    while (filtered.isEmpty && currentHasMore) {
+    while (isFiltering && currentHasMore) {
       final next = await _repository.fetchUsers(lastDoc: currentLastDoc);
       allUsers = [...allUsers, ...next.users];
       currentLastDoc = next.lastDoc;
       currentHasMore = next.hasMore;
-      filtered = _applyFilters(allUsers, query, filter);
     }
+
+    final filtered = _applyFilters(allUsers, query, filter);
 
     emit(
       state.copyWith(
@@ -150,7 +154,8 @@ class UserBloc extends Bloc<UserEvent, UserState> {
   ) {
     final trimmed = query.trim().toLowerCase();
     return users.where((user) {
-      final matchesQuery = trimmed.isEmpty ||
+      final matchesQuery =
+          trimmed.isEmpty ||
           user.name.toLowerCase().contains(trimmed) ||
           user.phone.toLowerCase().contains(trimmed);
 
