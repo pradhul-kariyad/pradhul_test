@@ -19,11 +19,35 @@ class TotalXApp extends StatelessWidget {
   final Widget? home;
   final bool skipPreload;
 
-  bool get _isLoggedIn =>
-      Firebase.apps.isNotEmpty && FirebaseAuth.instance.currentUser != null;
+  Widget _wrapPreload(Widget target, {required bool isHome}) {
+    return skipPreload
+        ? target
+        : AssetPrecacher(isHome: isHome, child: target);
+  }
 
-  Widget get _initialScreen =>
-      _isLoggedIn ? const HomeScreen() : const LoginScreen();
+  Widget _buildInitialHome() {
+    if (home != null) {
+      return _wrapPreload(home!, isHome: false);
+    }
+    if (Firebase.apps.isEmpty) {
+      return _wrapPreload(const LoginScreen(), isHome: false);
+    }
+    return FutureBuilder<User?>(
+      future: FirebaseAuth.instance.authStateChanges().first,
+      initialData: FirebaseAuth.instance.currentUser,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            snapshot.data == null) {
+          return const Scaffold(backgroundColor: AppColors.background);
+        }
+        final isLoggedIn = snapshot.data != null;
+        return _wrapPreload(
+          isLoggedIn ? const HomeScreen() : const LoginScreen(),
+          isHome: isLoggedIn,
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +60,7 @@ class TotalXApp extends StatelessWidget {
         designSize: const Size(360, 800),
         minTextAdapt: true,
         splitScreenMode: true,
-        builder: (context, child) {
+        builder: (context, _) {
           return MaterialApp(
             debugShowCheckedModeBanner: false,
             title: 'Total-X',
@@ -50,15 +74,9 @@ class TotalXApp extends StatelessWidget {
               }
               return ConnectivityBanner(child: appChild);
             },
-            home: skipPreload
-                ? child
-                : AssetPrecacher(
-                    isHome: home == null && _isLoggedIn,
-                    child: child!,
-                  ),
+            home: _buildInitialHome(),
           );
         },
-        child: home ?? _initialScreen,
       ),
     );
   }

@@ -4,7 +4,12 @@ import 'package:image/image.dart' as img;
 class ImageCompressor {
   ImageCompressor._();
 
-  static Future<Uint8List> compress(Uint8List bytes) {
+  static const int _webDirectLimitBytes = 450 * 1024;
+
+  static Future<Uint8List> compress(Uint8List bytes) async {
+    if (kIsWeb && bytes.lengthInBytes <= _webDirectLimitBytes) {
+      return bytes;
+    }
     return compute(_compressInIsolate, bytes);
   }
 
@@ -16,11 +21,13 @@ class ImageCompressor {
         ? img.copyResize(decoded, width: 400)
         : decoded;
 
+    final rgba = resized.convert(numChannels: 4);
     final flattened = img.Image(
-      width: resized.width,
-      height: resized.height,
+      width: rgba.width,
+      height: rgba.height,
+      numChannels: 3,
     )..clear(img.ColorRgb8(255, 255, 255));
-    img.compositeImage(flattened, resized);
+    img.compositeImage(flattened, rgba);
 
     return Uint8List.fromList(img.encodeJpg(flattened, quality: 65));
   }

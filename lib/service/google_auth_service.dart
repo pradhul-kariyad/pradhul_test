@@ -14,8 +14,17 @@ class GoogleAuthService {
 
   Future<User?> signInWithGoogle() async {
     if (kIsWeb) {
-      final result = await _auth.signInWithPopup(GoogleAuthProvider());
-      return result.user;
+      try {
+        final result = await _auth.signInWithPopup(GoogleAuthProvider());
+        return result.user;
+      } on FirebaseAuthException catch (e) {
+        if (e.code == 'popup-blocked' ||
+            e.code == 'operation-not-supported-in-this-environment') {
+          await _auth.signInWithRedirect(GoogleAuthProvider());
+          return null;
+        }
+        rethrow;
+      }
     }
 
     if (!_initialized) {
